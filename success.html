@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Application confirmation for the InternHub demo.">
+  <title>Application Confirmation | InternHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="board-data.js" defer></script>
+  <script src="application-storage.js" defer></script>
+  <script src="success.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="InternHub home"><span class="brand-mark">I</span> InternHub</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html#internships">Internships</a>
+        <a href="index.html#about">About</a>
+        <a class="nav-cta" href="index.html#internships">Explore roles</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="index.html#internships">Internships</a></li>
+        <li aria-current="page">Application confirmation</li>
+      </ol>
+    </nav>
+    <div class="page-status" id="successStatus" role="status">Loading saved application...</div>
+    <div class="error-state page-error" id="successError" role="alert" hidden>
+      <p id="successErrorMessage">A saved application could not be found in this browser.</p>
+      <a class="secondary-button" href="index.html#internships">Back to internships</a>
+    </div>
+
+    <section class="success-card" id="successContent" hidden>
+      <span class="success-mark" aria-hidden="true">✓</span>
+      <p class="eyebrow">APPLICATION SAVED</p>
+      <h1>Application submitted successfully.</h1>
+      <p class="success-intro">Your application is saved in this browser's demo storage. It has not been sent to the company.</p>
+      <dl class="success-details">
+        <div><dt>Applicant</dt><dd id="successApplicant"></dd></div>
+        <div><dt>Internship</dt><dd id="successRole"></dd></div>
+        <div><dt>Company</dt><dd id="successCompany"></dd></div>
+        <div><dt>Reference ID</dt><dd id="successReference"></dd></div>
+        <div><dt>Submitted</dt><dd id="successDate"></dd></div>
+      </dl>
+      <div class="success-actions">
+        <a class="primary-button" id="successDetailsLink" href="index.html#internships">View internship details</a>
+        <a class="secondary-button" href="index.html#internships">Back to internships</a>
+      </div>
+      <p class="demo-note">This confirmation is available only in the same browser profile that saved the demo application. Demo records can be removed by clearing this site's browser data.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> InternHub</a>
+      <p>© <span id="year"></span> InternHub · Fictional organization and sample opportunities.</p>
+    </div>
+  </footer>
+</body>
+</html>

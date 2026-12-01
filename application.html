@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Submit a student internship application to InternHub.">
+  <title>Apply for an Internship | InternHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="board-data.js" defer></script>
+  <script src="application-storage.js" defer></script>
+  <script src="application.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="InternHub home"><span class="brand-mark">I</span> InternHub</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html#internships">Internships</a>
+        <a href="index.html#about">About</a>
+        <a class="nav-cta" href="index.html#internships">Explore roles</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="index.html#internships">Internships</a></li>
+        <li><a id="detailsBreadcrumb" href="index.html#internships">Internship details</a></li>
+        <li aria-current="page">Application</li>
+      </ol>
+    </nav>
+    <div class="page-status" id="applicationStatus" role="status">Loading application...</div>
+    <div class="error-state page-error" id="applicationLoadError" role="alert" hidden>
+      <p id="applicationLoadErrorMessage">This internship could not be found.</p>
+      <a class="secondary-button" href="index.html#internships">Back to internships</a>
+    </div>
+
+    <section class="application-page" id="applicationContent" hidden>
+      <div class="application-page-heading">
+        <p class="eyebrow">STUDENT APPLICATION</p>
+        <h1>Take the next step</h1>
+        <p>Complete the form carefully. Your application is saved only in this browser demo; it is not sent to the company.</p>
+      </div>
+      <section class="application-role-card" aria-label="Selected internship">
+        <span class="company-logo" id="applicationCompanyLogo" aria-hidden="true"></span>
+        <div>
+          <p class="company-name" id="applicationCompany"></p>
+          <h2 id="applicationRole"></h2>
+          <p class="role-card-meta"><span id="applicationMode"></span><span id="applicationLocation"></span></p>
+        </div>
+        <a class="text-link" id="backToDetails" href="details.html">Review details</a>
+      </section>
+
+      <div class="storage-notice">
+        <strong>Demo storage notice</strong>
+        <p>Submitted details and an optional resume PDF are kept in this browser profile using IndexedDB. Nothing is transmitted to an employer or server. Clear this browser's site data to remove demo applications. Do not enter sensitive real-world information.</p>
+      </div>
+
+      <form class="application-form" id="applicationForm" novalidate>
+        <p class="form-error-summary" id="formErrorSummary" role="alert" tabindex="-1" hidden></p>
+        <section class="form-section">
+          <p class="eyebrow">01 · PERSONAL INFORMATION</p>
+          <h2>How can we reach you?</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="applicantName">Full name <span aria-hidden="true">*</span></label>
+              <input id="applicantName" name="name" autocomplete="name" aria-describedby="nameError" required>
+              <p class="field-error" id="nameError"></p>
+            </div>
+            <div class="field">
+              <label for="applicantEmail">Email ID <span aria-hidden="true">*</span></label>
+              <input id="applicantEmail" name="email" type="email" autocomplete="email" aria-describedby="emailError" required>
+              <p class="field-error" id="emailError"></p>
+            </div>
+            <div class="field">
+              <label for="applicantPhone">Phone number with country code <span aria-hidden="true">*</span></label>
+              <input id="applicantPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210" pattern="\+[1-9][0-9]{0,2}[ -]?[0-9]{7,14}" aria-describedby="phoneHint phoneError" required>
+              <p class="field-hint" id="phoneHint">Include your country calling code, for example +91 9876543210.</p>
+              <p class="field-error" id="phoneError"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <p class="eyebrow">02 · ACADEMIC INFORMATION</p>
+          <h2>Tell us what you are studying</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="studyYear">Current year of study <span aria-hidden="true">*</span></label>
+              <select id="studyYear" name="studyYear" aria-describedby="studyYearError" required>
+                <option value="">Select your year</option>
+                <option>1st Year</option><option>2nd Year</option><option>3rd Year</option>
+                <option>4th Year</option><option>Final Year</option><option>Graduated</option>
+              </select>
+              <p class="field-error" id="studyYearError"></p>
+            </div>
+            <div class="field">
+              <label for="college">College / university name <span aria-hidden="true">*</span></label>
+              <input id="college" name="college" autocomplete="organization" aria-describedby="collegeError" required>
+              <p class="field-error" id="collegeError"></p>
+            </div>
+            <div class="field">
+              <label for="interestDomain">Domain / area of interest <span aria-hidden="true">*</span></label>
+              <select id="interestDomain" name="interestDomain" aria-describedby="interestDomainError" required>
+                <option value="">Select an area</option>
+                <option>Web Development</option><option>App Development</option>
+                <option>Artificial Intelligence</option><option>Machine Learning</option>
+                <option>Data Science</option><option>Cybersecurity</option>
+                <option>UI/UX Design</option><option>Cloud Computing</option>
+                <option>Digital Marketing</option><option>Other</option>
+              </select>
+              <p class="field-error" id="interestDomainError"></p>
+            </div>
+            <div class="field">
+              <label for="graduationDate">Expected graduation date <span aria-hidden="true">*</span></label>
+              <input id="graduationDate" name="graduationDate" type="month" aria-describedby="graduationDateError" required>
+              <p class="field-error" id="graduationDateError"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <p class="eyebrow">03 · MOTIVATION</p>
+          <h2>What brings you to this program?</h2>
+          <div class="field">
+            <label for="motivationSuggestion">Choose a suggested starting point (optional)</label>
+            <select id="motivationSuggestion">
+              <option value="">Choose a suggestion or write your own</option>
+              <option>To gain practical industry experience.</option>
+              <option>To improve my technical skills.</option>
+              <option>To work on real-world projects.</option>
+              <option>To learn from industry professionals.</option>
+              <option>To gain knowledge in my selected domain.</option>
+              <option>To improve my career opportunities.</option>
+              <option value="other">Other — I will write my own answer.</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="motivation">Why do you want to join this internship program? <span aria-hidden="true">*</span></label>
+            <textarea id="motivation" name="motivation" rows="5" aria-describedby="motivationError" required minlength="20" maxlength="2000"></textarea>
+            <p class="field-error" id="motivationError"></p>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="additionalSkills">Additional skills (optional)</label>
+              <textarea id="additionalSkills" name="additionalSkills" rows="3" maxlength="1000"></textarea>
+            </div>
+            <div class="field">
+              <label for="previousExperience">Previous experience (optional)</label>
+              <textarea id="previousExperience" name="previousExperience" rows="3" maxlength="1500"></textarea>
+            </div>
+          </div>
+          <div class="field resume-field">
+            <label for="resume">Resume upload (optional PDF, max 5 MB)</label>
+            <input id="resume" name="resume" type="file" accept=".pdf,application/pdf" aria-describedby="resumeHint resumeError">
+            <p class="field-hint" id="resumeHint">Your resume PDF is stored locally in this browser demo. It is not uploaded to a company.</p>
+            <p class="field-error" id="resumeError"></p>
+          </div>
+        </section>
+
+        <section class="form-section instructions-section">
+          <p class="eyebrow">04 · BEFORE YOU SUBMIT</p>
+          <h2>Application instructions</h2>
+          <ul class="instructions-list">
+            <li>Verify that all personal and academic information is correct.</li>
+            <li>Ensure that the email address and phone number are active.</li>
+            <li>Review the internship eligibility requirements.</li>
+            <li>Read the internship responsibilities and duration carefully.</li>
+            <li>Submit only genuine and accurate information.</li>
+            <li>Upload a valid and updated resume in PDF format.</li>
+            <li>Submission does not automatically guarantee selection.</li>
+            <li>Shortlisted applicants may be contacted through their registered email or phone number.</li>
+          </ul>
+          <div class="consent-field">
+            <input id="confirmAccuracy" name="confirmAccuracy" type="checkbox" aria-describedby="confirmAccuracyError" required>
+            <label for="confirmAccuracy">I confirm that the information provided in this application is accurate and I agree to the internship application instructions. <span aria-hidden="true">*</span></label>
+          </div>
+          <p class="field-error" id="confirmAccuracyError"></p>
+        </section>
+
+        <div class="form-actions">
+          <button class="primary-button" id="submitApplication" type="submit">Submit application</button>
+          <button class="secondary-button" type="reset">Reset form</button>
+          <a class="text-link" id="cancelApplication" href="index.html#internships">Cancel and return to listings</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> InternHub</a>
+      <p>© <span id="year"></span> InternHub · Fictional organization and sample opportunities.</p>
+    </div>
+  </footer>
+</body>
+</html>

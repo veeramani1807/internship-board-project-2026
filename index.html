@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore fictional student internships at InternHub.">
+  <title>InternHub | Student Internships</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="board-data.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="InternHub home"><span class="brand-mark">I</span> InternHub</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html#internships">Internships</a>
+        <a href="index.html#about">About</a>
+        <a class="nav-cta" href="index.html#internships">Explore roles</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-content">
+        <p class="eyebrow">INTERNHUB STUDENT PROGRAM</p>
+        <h1>Start with curiosity.<br><span>Grow with purpose.</span></h1>
+        <p class="hero-copy">Discover thoughtfully designed student placements with fictional teams, clear expectations, and room to learn.</p>
+        <a class="primary-button" href="#internships">Explore internships <span aria-hidden="true">→</span></a>
+        <div class="hero-note"><span class="live-dot"></span> Five sample opportunities · Applications stored in this browser demo</div>
+      </div>
+    </section>
+
+    <section class="search-section container" aria-label="Search internship opportunities">
+      <div class="search-panel">
+        <div class="field search-field">
+          <label for="searchInput">Search opportunities</label>
+          <input id="searchInput" type="search" placeholder="Role, skill, company or keyword">
+        </div>
+        <div class="field">
+          <label for="domainFilter">Domain</label>
+          <select id="domainFilter"><option value="">All domains</option></select>
+        </div>
+        <div class="field">
+          <label for="locationFilter">Location</label>
+          <select id="locationFilter"><option value="">All locations</option></select>
+        </div>
+        <div class="field">
+          <label for="modeFilter">Work mode</label>
+          <select id="modeFilter"><option value="">All work modes</option></select>
+        </div>
+        <button class="secondary-button" id="clearFilters" type="button">Clear filters</button>
+      </div>
+    </section>
+
+    <section class="internships-section container" id="internships">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FICTIONAL TEAMS, PRACTICAL LEARNING</p>
+          <h2>Find your next opportunity</h2>
+          <p class="section-copy">Compare the details, understand the commitment, and apply when it feels right.</p>
+        </div>
+        <p class="result-count" id="resultCount" aria-live="polite">Loading internships...</p>
+      </div>
+      <ul class="internship-grid" id="internshipGrid" aria-label="Internship listings"></ul>
+      <p class="empty-state" id="emptyState" hidden>No internships match your filters. Try adjusting your search.</p>
+      <div class="error-state" id="errorState" role="alert" hidden>
+        <p>Internships could not be loaded. Check your connection and try again.</p>
+        <button class="secondary-button" id="retryLoad" type="button">Try again</button>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="container about-inner">
+        <div>
+          <p class="eyebrow">A THOUGHTFUL FIRST STEP</p>
+          <h2>Real skills.<br>Room to learn.</h2>
+        </div>
+        <p>InternHub is a fictional internship portal. Each opportunity on this demo board includes its own fictional organization, expectations, timeline, and learning plan. Demo applications stay in this browser and are not sent to employers.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> InternHub</a>
+      <p>© <span id="year"></span> InternHub · Fictional organization and sample opportunities.</p>
+    </div>
+  </footer>
+</body>
+</html>

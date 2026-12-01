@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore internship responsibilities, requirements, and learning outcomes.">
+  <title>Internship Details | InternHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="board-data.js" defer></script>
+  <script src="details.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="InternHub home"><span class="brand-mark">I</span> InternHub</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html#internships">Internships</a>
+        <a href="index.html#about">About</a>
+        <a class="nav-cta" href="index.html#internships">Explore roles</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="index.html#internships">Internships</a></li>
+        <li aria-current="page" id="breadcrumbTitle">Internship details</li>
+      </ol>
+    </nav>
+    <div class="page-status" id="detailsStatus" role="status">Loading internship details...</div>
+    <div class="error-state page-error" id="detailsError" role="alert" hidden>
+      <p id="detailsErrorMessage">This internship could not be found.</p>
+      <a class="secondary-button" href="index.html#internships">Back to internships</a>
+    </div>
+
+    <div id="detailsContent" hidden>
+      <section class="details-hero">
+        <div class="details-hero-main">
+          <div class="company-lockup">
+            <span class="company-logo large-logo" id="companyLogo" aria-hidden="true"></span>
+            <div>
+              <p class="eyebrow" id="detailsDomain"></p>
+              <p class="company-name" id="detailsCompany"></p>
+            </div>
+          </div>
+          <h1 id="internshipTitle"></h1>
+          <p class="details-summary" id="internshipSummary"></p>
+          <div class="hero-actions">
+            <a class="primary-button" id="applyNow" href="application.html">Apply Now <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="index.html#internships">← Back to internships</a>
+          </div>
+        </div>
+        <aside class="company-panel" aria-labelledby="companyPanelTitle">
+          <p class="eyebrow">ABOUT THE COMPANY</p>
+          <h2 id="companyPanelTitle"></h2>
+          <p id="companyAbout"></p>
+          <dl class="company-facts">
+            <div><dt>Industry</dt><dd id="companyIndustry"></dd></div>
+            <div><dt>Location</dt><dd id="companyLocation"></dd></div>
+          </dl>
+          <p class="website-fact"><strong>Website</strong> <span id="companyWebsite"></span></p>
+        </aside>
+      </section>
+
+      <div class="details-layout">
+        <div class="details-main-column">
+          <section class="content-panel">
+            <p class="eyebrow">THE OPPORTUNITY</p>
+            <h2>Internship overview</h2>
+            <p id="internshipOverview"></p>
+            <h3>What you will work on</h3>
+            <p id="workSummary"></p>
+            <h3>Key responsibilities</h3>
+            <ul class="content-list" id="responsibilitiesList"></ul>
+            <h3>Typical tasks</h3>
+            <ul class="content-list" id="tasksList"></ul>
+          </section>
+          <section class="content-panel">
+            <p class="eyebrow">YOUR GROWTH</p>
+            <h2>Skills and outcomes</h2>
+            <div class="two-list-grid">
+              <div><h3>Skills you will develop</h3><ul class="content-list" id="skillsLearnList"></ul></div>
+              <div><h3>Tools and technologies</h3><ul class="content-list" id="toolsList"></ul></div>
+            </div>
+            <h3>Expected outcomes</h3>
+            <ul class="content-list" id="outcomesList"></ul>
+          </section>
+          <section class="content-panel">
+            <p class="eyebrow">WHO CAN APPLY</p>
+            <h2>Qualifications and requirements</h2>
+            <dl class="requirements-grid">
+              <div><dt>Education</dt><dd id="education"></dd></div>
+              <div><dt>Eligible programs</dt><dd id="eligiblePrograms"></dd></div>
+              <div><dt>Suggested study year</dt><dd id="eligibleYears"></dd></div>
+              <div><dt>Required skills</dt><dd id="requiredSkills"></dd></div>
+              <div><dt>Preferred skills</dt><dd id="preferredSkills"></dd></div>
+              <div><dt>Experience</dt><dd id="experience"></dd></div>
+              <div><dt>Communication</dt><dd id="communication"></dd></div>
+              <div><dt>Eligibility</dt><dd id="eligibility"></dd></div>
+            </dl>
+          </section>
+          <section class="content-panel">
+            <p class="eyebrow">GOOD TO KNOW</p>
+            <h2>Selection and support</h2>
+            <dl class="requirements-grid">
+              <div><dt>Selection process</dt><dd id="selectionProcess"></dd></div>
+              <div><dt>Interview</dt><dd id="interviewDetails"></dd></div>
+              <div><dt>Certificate</dt><dd id="certificate"></dd></div>
+              <div><dt>Completion requirements</dt><dd id="completionRequirements"></dd></div>
+              <div><dt>Mentorship</dt><dd id="mentorship"></dd></div>
+            </dl>
+            <h3>Instructions for applicants</h3>
+            <ul class="content-list" id="applicantInstructions"></ul>
+          </section>
+        </div>
+
+        <aside class="facts-panel" aria-labelledby="factsTitle">
+          <p class="eyebrow">ROLE AT A GLANCE</p>
+          <h2 id="factsTitle">Internship information</h2>
+          <dl class="role-facts">
+            <div><dt>Internship ID</dt><dd id="factId"></dd></div>
+            <div><dt>Domain</dt><dd id="factDomain"></dd></div>
+            <div><dt>Work location</dt><dd id="factLocation"></dd></div>
+            <div><dt>Work type</dt><dd id="factMode"></dd></div>
+            <div><dt>Duration</dt><dd id="factDuration"></dd></div>
+            <div><dt>Stipend</dt><dd id="factStipend"></dd></div>
+            <div><dt>Commitment</dt><dd id="factCommitment"></dd></div>
+            <div><dt>Working days</dt><dd id="factWorkingDays"></dd></div>
+            <div><dt>Paid status</dt><dd id="factPaid"></dd></div>
+            <div><dt>Start date</dt><dd id="factStart"></dd></div>
+            <div><dt>End date</dt><dd id="factEnd"></dd></div>
+            <div><dt>Application deadline</dt><dd id="factDeadline"></dd></div>
+            <div><dt>Available positions</dt><dd id="factOpenings"></dd></div>
+          </dl>
+          <a class="primary-button full-button" id="applySidebar" href="application.html">Apply Now <span aria-hidden="true">→</span></a>
+          <p class="demo-note">Fictional opportunity for demonstration. Applying saves a demo record only in this browser.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> InternHub</a>
+      <p>© <span id="year"></span> InternHub · Fictional organization and sample opportunities.</p>
+    </div>
+  </footer>
+</body>
+</html>
