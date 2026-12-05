@@ -1,5 +1,6 @@
 (() => {
-  const apiBase = window.INTERNHUB_API || "http://localhost:3000/api";
+  const apiBase = window.INTERNHUB_API
+    || (window.location.protocol === "file:" ? "http://localhost:3000/api" : "/api");
 
   async function apiRequest(path, options = {}) {
     const response = await fetch(`${apiBase}${path}`, {
@@ -7,13 +8,31 @@
       credentials: "include",
       headers: { "Content-Type": "application/json", ...(options.headers || {}) }
     });
-    const payload = await response.json();
+
+    const rawText = await response.text();
+    let payload = null;
+    if (rawText) {
+      try {
+        payload = JSON.parse(rawText);
+      } catch (_) {
+        payload = null;
+      }
+    }
+
     if (!response.ok) {
-      const error = new Error(payload.error?.message || `Request failed (${response.status})`);
+      const fallbackMessage = response.status === 429
+        ? "Too many requests. Please wait a moment and try again."
+        : `Request failed (${response.status})`;
+      const error = new Error(payload?.error?.message || fallbackMessage);
       error.status = response.status;
-      error.details = payload.error?.details || [];
+      error.details = Array.isArray(payload?.error?.details) ? payload.error.details : [];
       throw error;
     }
+
+    if (!payload || typeof payload !== "object") {
+      throw new Error("Unexpected response from the server.");
+    }
+
     return payload.data;
   }
 

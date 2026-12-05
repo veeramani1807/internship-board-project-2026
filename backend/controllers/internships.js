@@ -1,5 +1,19 @@
 const db = require('../config/database');
 
+function escapeLike(value) {
+  return String(value).replace(/[\\%_]/g, '\\$&');
+}
+
+function parseJsonArray(raw, fallback = []) {
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
 function toApi(row) {
   if (!row) return null;
   let metadata = {};
@@ -7,7 +21,7 @@ function toApi(row) {
   const result = {
     ...metadata,
     ...row,
-    skills: row.skills ? JSON.parse(row.skills) : (metadata.skills || []),
+    skills: row.skills ? parseJsonArray(row.skills, metadata.skills || []) : (metadata.skills || []),
     duration: metadata.duration || `${row.duration_weeks} weeks`,
     company: metadata.company || '',
     companyInitials: metadata.companyInitials || '',
@@ -30,13 +44,16 @@ function list(req, res) {
   const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
   const conditions = [];
   const params = [];
-  if (req.query.search) {
-    conditions.push(`(title LIKE ? OR domain LIKE ? OR location LIKE ? OR description LIKE ? OR skills LIKE ? OR metadata_json LIKE ?)`);
-    const term = `%${req.query.search.trim()}%`;
+  if (typeof req.query.search === 'string' && req.query.search.trim()) {
+    conditions.push(`(title LIKE ? ESCAPE '\\' OR domain LIKE ? ESCAPE '\\' OR location LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR skills LIKE ? ESCAPE '\\' OR metadata_json LIKE ? ESCAPE '\\')`);
+    const term = `%${escapeLike(req.query.search.trim())}%`;
     params.push(term, term, term, term, term, term);
   }
   for (const field of ['domain', 'mode', 'location']) {
-    if (req.query[field]) { conditions.push(`${field} = ?`); params.push(req.query[field]); }
+    if (typeof req.query[field] === 'string' && req.query[field]) {
+      conditions.push(`${field} = ?`);
+      params.push(req.query[field]);
+    }
   }
   if (req.query.applications_open !== undefined) {
     conditions.push('applications_open = ?');
@@ -62,8 +79,10 @@ function write(req, res, existingId) {
   const old = existingId ? db.prepare('SELECT * FROM internships WHERE id = ?').get(existingId) : null;
   const metadata = { ...(old ? JSON.parse(old.metadata_json || '{}') : {}), ...(b.metadata || {}) };
   const durationWeeks = Number(b.duration_weeks ?? b.durationWeeks ?? (parseInt(b.duration, 10) * (/month/i.test(b.duration || '') ? 4 : 1)));
-  const skills = Array.isArray(b.skills) ? b.skills : (typeof b.skills === 'string' ? b.skills.split(',').map(x => x.trim()).filter(Boolean) : []);
-  const values = [id, b.title, b.domain, b.mode, b.location, durationWeeks, JSON.stringify(skills), b.openings ?? 1,
+  const skills = Array.isArray(b.skills)
+    ? b.skills.map((x) => String(x).trim()).filter(Boolean)
+    : (typeof b.skills === 'string' ? b.skills.split(',').map((x) => x.trim()).filter(Boolean) : []);
+  const values = [id, b.title.trim(), b.domain.trim(), b.mode.trim(), b.location.trim(), durationWeeks, JSON.stringify(skills), Number(b.openings ?? 1),
     b.applications_open === false || b.applications_open === 0 ? 0 : 1, b.description || '', b.qualification || '', b.stipend || '',
     JSON.stringify(metadata), old?.created_at || now, now];
   if (old) {

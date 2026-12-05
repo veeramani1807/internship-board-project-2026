@@ -18,6 +18,8 @@ test('SQLite seed, internship and application REST API', async (t) => {
   const testId = `TEST-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const testEmail = `${testId.toLowerCase()}@example.test`;
   const publicStudentEmail = `${testId.toLowerCase()}-public@example.test`;
+  const validStudentEmail = `${testId.toLowerCase()}-valid@example.test`;
+  const rateLimitEmail = `${testId.toLowerCase()}-rl@example.test`;
   let adminCookie = '';
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
@@ -163,7 +165,7 @@ test('SQLite seed, internship and application REST API', async (t) => {
       const id = created.body.data.id;
       assert.equal((await send('/api/applications', 'POST', payload)).status, 409);
       assert.equal((await request(`/api/applications/${id}`)).body.data.applicant_email, testEmail);
-      assert.ok((await request(`/api/applications?search=API%20Suite`)).body.data.some((row) => row.id === id));
+      assert.ok((await request('/api/applications?search=API%20Suite')).body.data.some((row) => row.id === id));
       const updated = await send(`/api/applications/${id}`, 'PUT', { ...payload, applicant_name: 'Updated API Suite' });
       assert.equal(updated.body.data.applicant_name, 'Updated API Suite');
       assert.equal((await send('/api/applications', 'POST', { ...payload, applicant_email: 'invalid-email' })).status, 400);
@@ -186,12 +188,166 @@ test('SQLite seed, internship and application REST API', async (t) => {
       assert.equal((await fetch(`${base}/backend/.env.example`)).status, 404);
       assert.equal((await fetch(`${base}/backend%2fdatabase%2finternship_management.db`)).status, 404);
     });
+
+    await t.test('secure HTTP headers, rate-limit headers, SQL injection resilience, and invalid application validation', async () => {
+      const healthResponse = await fetch(`${base}/api/health`);
+      assert.equal(healthResponse.status, 200);
+      assert.equal(healthResponse.headers.get('x-powered-by'), null);
+      assert.equal(healthResponse.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(healthResponse.headers.get('x-frame-options'), 'DENY');
+      assert.equal(healthResponse.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+      assert.match(healthResponse.headers.get('content-security-policy'), /default-src 'self'/);
+      assert.match(healthResponse.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+      assert.ok(healthResponse.headers.get('ratelimit-limit'));
+      assert.ok(healthResponse.headers.get('ratelimit-remaining'));
+
+      // SQL injection payloads must not bypass filters, expose SQL errors, or mutate records.
+      const beforeCount = db.prepare('SELECT COUNT(*) AS n FROM internships').get().n;
+      const sqliSearch = await request(`/api/internships?search=${encodeURIComponent("' OR 1=1 --")}`);
+      assert.equal(sqliSearch.status, 200);
+      assert.equal(sqliSearch.body.data.length, 0);
+      const wildcardSearch = await request(`/api/internships?search=${encodeURIComponent('%')}`);
+      assert.equal(wildcardSearch.status, 200);
+      assert.ok(wildcardSearch.body.data.length < beforeCount, 'escaped % must not act as a wildcard matching all rows');
+      const sqliId = await request(`/api/internships/${encodeURIComponent("' OR '1'='1")}`);
+      assert.equal(sqliId.status, 404);
+      assert.equal((await request('/api/internships?search=a&search=b')).status, 400);
+      assert.equal(db.prepare('SELECT COUNT(*) AS n FROM internships').get().n, beforeCount);
+
+      // Valid full student application + case-insensitive duplicate rejection.
+      const validPayload = {
+        internship_id: 'INT-001',
+        applicant_name: 'Valid Student',
+        applicant_email: validStudentEmail,
+        applicant_phone: '+91 9876543210',
+        current_year: '3rd Year',
+        college_name: 'National Institute of Technology',
+        domain: 'Web Development',
+        expected_graduation: '2027-06',
+        why_join: 'I want to build secure full-stack web applications.'
+      };
+      const created = await send('/api/applications', 'POST', validPayload);
+      assert.equal(created.status, 201);
+      assert.equal(created.body.data.applicant_email, validStudentEmail);
+
+      const duplicateUpper = await send('/api/applications', 'POST', {
+        ...validPayload,
+        applicant_email: `  ${validStudentEmail.toUpperCase()}  `
+      });
+      assert.equal(duplicateUpper.status, 409);
+      assert.match(duplicateUpper.body.error.message, /already exists/i);
+
+      // Closed internship (INT-004 has applications_open = 0) rejects new applications.
+      const closedAttempt = await send('/api/applications', 'POST', {
+        ...validPayload,
+        internship_id: 'INT-004',
+        applicant_email: `${testId.toLowerCase()}-closed@example.test`
+      });
+      assert.equal(closedAttempt.status, 409);
+      assert.match(closedAttempt.body.error.message, /closed/i);
+
+      // Invalid application fields return 400 with field-level details.
+      const invalidApp = await send('/api/applications', 'POST', {
+        internship_id: 'INT-001',
+        applicant_name: 'A',
+        applicant_email: 'a@b',
+        applicant_phone: '9876543210',
+        expected_graduation: '2027-13',
+        why_join: 'Too short'
+      });
+      assert.equal(invalidApp.status, 400);
+      assert.equal(invalidApp.body.success, false);
+      const invalidFields = invalidApp.body.error.details.map((d) => d.field);
+      for (const expectedField of ['applicant_name', 'applicant_email', 'applicant_phone', 'expected_graduation', 'why_join']) {
+        assert.ok(invalidFields.includes(expectedField), `expected validation error for ${expectedField}`);
+      }
+
+      const nonStringPayload = await send('/api/applications', 'POST', {
+        internship_id: 'INT-001',
+        applicant_name: { injected: true },
+        applicant_email: validStudentEmail
+      });
+      assert.equal(nonStringPayload.status, 400);
+    });
   } finally {
     db.prepare('DELETE FROM applications WHERE applicant_email = ?').run(testEmail);
     db.prepare('DELETE FROM applications WHERE applicant_email = ?').run(publicStudentEmail);
+    db.prepare('DELETE FROM applications WHERE applicant_email = ?').run(validStudentEmail);
+    db.prepare('DELETE FROM applications WHERE applicant_email = ?').run(rateLimitEmail);
     db.prepare('DELETE FROM internships WHERE id LIKE ?').run(`${testId}%`);
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('rate limiting protects application submissions, admin login, and general API endpoints', async () => {
+  const limitedApp = app.createApp({ applicationMax: 2, adminAuthMax: 2, apiMax: 8 });
+  const limitedServer = limitedApp.listen(0, '127.0.0.1');
+  await new Promise((resolve) => limitedServer.once('listening', resolve));
+  const base = `http://127.0.0.1:${limitedServer.address().port}`;
+  const emailBase = `rl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+  try {
+    // 1. Application submission rate limit (limit = 2)
+    for (let i = 1; i <= 2; i += 1) {
+      const res = await fetch(`${base}/api/applications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          internship_id: 'INT-001',
+          applicant_name: `Rate Limit Student ${i}`,
+          applicant_email: `${emailBase}-${i}@example.test`
+        })
+      });
+      assert.equal(res.status, 201);
+    }
+    const blockedApp = await fetch(`${base}/api/applications`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        internship_id: 'INT-001',
+        applicant_name: 'Rate Limit Student 3',
+        applicant_email: `${emailBase}-3@example.test`
+      })
+    });
+    assert.equal(blockedApp.status, 429);
+    const blockedAppBody = await blockedApp.json();
+    assert.equal(blockedAppBody.success, false);
+    assert.match(blockedAppBody.error.message, /too many application/i);
+
+    // 2. Admin login rate limit (limit = 2)
+    for (let i = 1; i <= 2; i += 1) {
+      const res = await fetch(`${base}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'test-admin', password: 'wrong-password' })
+      });
+      assert.equal(res.status, 401);
+    }
+    const blockedLogin = await fetch(`${base}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'test-admin', password: 'wrong-password' })
+    });
+    assert.equal(blockedLogin.status, 429);
+    const blockedLoginBody = await blockedLogin.json();
+    assert.equal(blockedLoginBody.success, false);
+    assert.match(blockedLoginBody.error.message, /too many authentication/i);
+
+    // 3. General API rate limit (6 requests already used above out of 8; 2 more succeed, 3rd hits 429)
+    for (let i = 0; i < 2; i += 1) {
+      const ok = await fetch(`${base}/api/internships?limit=1`);
+      assert.equal(ok.status, 200);
+    }
+    const blockedApi = await fetch(`${base}/api/internships?limit=1`);
+    assert.equal(blockedApi.status, 429);
+    const blockedApiBody = await blockedApi.json();
+    assert.equal(blockedApiBody.success, false);
+    assert.match(blockedApiBody.error.message, /too many requests/i);
+  } finally {
+    db.prepare('DELETE FROM applications WHERE applicant_email LIKE ?').run(`${emailBase}-%`);
+    limitedServer.closeAllConnections();
+    await new Promise((resolve) => limitedServer.close(resolve));
   }
 });
 

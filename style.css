@@ -323,3 +323,14 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+.primary-button[aria-disabled="true"] {
+  background: var(--concrete);
+  color: var(--charcoal);
+  cursor: not-allowed;
+  transform: none;
+}
+.error-state .hero-actions {
+  justify-content: center;
+  gap: 12px;
+}

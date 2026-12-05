@@ -1,6 +1,7 @@
 const form = document.getElementById('internshipForm');
 const list = document.getElementById('adminInternshipList');
 const status = document.getElementById('adminStatus');
+const retryButton = document.getElementById('adminRetry');
 const editingId = document.getElementById('id');
 const saveButton = document.getElementById('saveInternship');
 const cancelButton = document.getElementById('cancelEdit');
@@ -16,25 +17,14 @@ async function checkAdminSession() {
     return true;
   } catch (_) {
     showStatus('Could not verify the admin session. Check the server connection.', true);
+    retryButton.hidden = false;
     return false;
   }
 }
 
 async function adminRequest(path, options) {
   try {
-    const response = await fetch(`/api${path}`, {
-      ...options,
-      credentials: 'same-origin',
-      headers: { ...(options?.body ? { 'Content-Type': 'application/json' } : {}), ...(options?.headers || {}) }
-    });
-    const payload = await response.json();
-    if (!response.ok) {
-      const error = new Error(payload.error?.message || `Request failed (${response.status})`);
-      error.status = response.status;
-      error.details = payload.error?.details || [];
-      throw error;
-    }
-    return payload.data;
+    return await InternshipBoard.apiRequest(path, options);
   } catch (error) {
     if (error.status === 401) window.location.replace('/admin-login.html');
     throw error;
@@ -47,9 +37,11 @@ function showStatus(message, isError = false) {
 }
 
 async function loadAdminInternships() {
+  retryButton.hidden = true;
+  retryButton.disabled = true;
   showStatus('Loading internships…');
   try {
-    const records = await adminRequest('/internships?limit=100');
+    const records = await InternshipBoard.loadInternships();
     list.replaceChildren();
     records.forEach((record) => {
       const item = document.createElement('li');
@@ -70,7 +62,12 @@ async function loadAdminInternships() {
     });
     document.getElementById('adminEmpty').hidden = records.length > 0;
     showStatus(`${records.length} internship record${records.length === 1 ? '' : 's'} loaded.`);
-  } catch (error) { showStatus(error.message || 'Could not load internships.', true); }
+  } catch (error) {
+    showStatus(error.message || 'Could not load internships.', true);
+    retryButton.hidden = false;
+  } finally {
+    retryButton.disabled = false;
+  }
 }
 
 function beginEdit(record) {
@@ -120,11 +117,18 @@ form.addEventListener('submit', async (event) => {
       showStatus(`Internship ${created.id} created.`);
     }
     form.reset(); clearEdit(); await loadAdminInternships();
-  } catch (error) { showStatus(error.message || 'Could not save internship.', true); }
+  } catch (error) {
+    const detailsText = error.details?.length ? ` (${error.details.map((d) => d.message).join('; ')})` : '';
+    showStatus(`${error.message || 'Could not save internship.'}${detailsText}`, true);
+  }
 });
 
 cancelButton.addEventListener('click', () => { form.reset(); clearEdit(); showStatus('Edit cancelled.'); });
 form.addEventListener('reset', clearEdit);
+retryButton.addEventListener('click', async () => {
+  if (await checkAdminSession()) await loadAdminInternships();
+});
+
 checkAdminSession().then((authenticated) => {
   if (!authenticated) return;
   loadAdminInternships();

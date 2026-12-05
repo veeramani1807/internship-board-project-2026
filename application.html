@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <script src="board-data.js" defer></script>
-  <script src="application-storage.js" defer></script>
   <script src="application.js" defer></script>
 </head>
 <body>
@@ -35,14 +34,17 @@
     <div class="page-status" id="applicationStatus" role="status">Loading application...</div>
     <div class="error-state page-error" id="applicationLoadError" role="alert" hidden>
       <p id="applicationLoadErrorMessage">This internship could not be found.</p>
-      <a class="secondary-button" href="index.html#internships">Back to internships</a>
+      <div class="hero-actions">
+        <button class="secondary-button" id="retryApplicationLoad" type="button" hidden>Try again</button>
+        <a class="secondary-button" href="index.html#internships">Back to internships</a>
+      </div>
     </div>
 
     <section class="application-page" id="applicationContent" hidden>
       <div class="application-page-heading">
         <p class="eyebrow">STUDENT APPLICATION</p>
         <h1>Take the next step</h1>
-        <p>Complete the form carefully. Your application is saved only in this browser demo; it is not sent to the company.</p>
+        <p>Complete the form carefully. All fields are validated before saving your application to InternHub.</p>
       </div>
       <section class="application-role-card" aria-label="Selected internship">
         <span class="company-logo" id="applicationCompanyLogo" aria-hidden="true"></span>
@@ -55,8 +57,8 @@
       </section>
 
       <div class="storage-notice">
-        <strong>Demo storage notice</strong>
-        <p>Submitted details and an optional resume PDF are kept in this browser profile using IndexedDB. Nothing is transmitted to an employer or server. Clear this browser's site data to remove demo applications. Do not enter sensitive real-world information.</p>
+        <strong>Application notice</strong>
+        <p>Your form details are validated on both client and server and saved to the InternHub database. Optional resume PDFs are verified locally in the browser and not uploaded to the server. Do not enter sensitive real-world information.</p>
       </div>
 
       <form class="application-form" id="applicationForm" novalidate>
@@ -67,12 +69,12 @@
           <div class="form-grid">
             <div class="field">
               <label for="applicantName">Full name <span aria-hidden="true">*</span></label>
-              <input id="applicantName" name="name" autocomplete="name" aria-describedby="nameError" required>
+              <input id="applicantName" name="name" autocomplete="name" minlength="2" maxlength="120" aria-describedby="nameError" required>
               <p class="field-error" id="nameError"></p>
             </div>
             <div class="field">
               <label for="applicantEmail">Email ID <span aria-hidden="true">*</span></label>
-              <input id="applicantEmail" name="email" type="email" autocomplete="email" aria-describedby="emailError" required>
+              <input id="applicantEmail" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="emailError" required>
               <p class="field-error" id="emailError"></p>
             </div>
             <div class="field">
@@ -99,7 +101,7 @@
             </div>
             <div class="field">
               <label for="college">College / university name <span aria-hidden="true">*</span></label>
-              <input id="college" name="college" autocomplete="organization" aria-describedby="collegeError" required>
+              <input id="college" name="college" autocomplete="organization" minlength="2" maxlength="200" aria-describedby="collegeError" required>
               <p class="field-error" id="collegeError"></p>
             </div>
             <div class="field">
@@ -156,7 +158,7 @@
           <div class="field resume-field">
             <label for="resume">Resume upload (optional PDF, max 5 MB)</label>
             <input id="resume" name="resume" type="file" accept=".pdf,application/pdf" aria-describedby="resumeHint resumeError">
-            <p class="field-hint" id="resumeHint">Your resume PDF is stored locally in this browser demo. It is not uploaded to a company.</p>
+            <p class="field-hint" id="resumeHint">Your resume PDF is verified in this browser demo and not uploaded to the server.</p>
             <p class="field-error" id="resumeError"></p>
           </div>
         </section>

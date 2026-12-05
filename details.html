@@ -33,7 +33,10 @@
     <div class="page-status" id="detailsStatus" role="status">Loading internship details...</div>
     <div class="error-state page-error" id="detailsError" role="alert" hidden>
       <p id="detailsErrorMessage">This internship could not be found.</p>
-      <a class="secondary-button" href="index.html#internships">Back to internships</a>
+      <div class="hero-actions">
+        <button class="secondary-button" id="retryDetails" type="button" hidden>Try again</button>
+        <a class="secondary-button" href="index.html#internships">Back to internships</a>
+      </div>
     </div>
 
     <div id="detailsContent" hidden>
@@ -136,7 +139,7 @@
             <div><dt>Available positions</dt><dd id="factOpenings"></dd></div>
           </dl>
           <a class="primary-button full-button" id="applySidebar" href="application.html">Apply Now <span aria-hidden="true">→</span></a>
-          <p class="demo-note">Fictional opportunity for demonstration. Applying saves a demo record only in this browser.</p>
+          <p class="demo-note">Fictional opportunity for demonstration. Applying submits to the InternHub service.</p>
         </aside>
       </div>
     </div>

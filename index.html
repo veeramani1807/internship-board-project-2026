@@ -67,10 +67,11 @@
         </div>
         <p class="result-count" id="resultCount" aria-live="polite">Loading internships...</p>
       </div>
+      <p class="page-status" id="loadingState" role="status">Loading internship opportunities...</p>
       <ul class="internship-grid" id="internshipGrid" aria-label="Internship listings"></ul>
       <p class="empty-state" id="emptyState" hidden>No internships match your filters. Try adjusting your search.</p>
       <div class="error-state" id="errorState" role="alert" hidden>
-        <p>Internships could not be loaded. Check your connection and try again.</p>
+        <p id="errorMessage">Internships could not be loaded. Check your connection and try again.</p>
         <button class="secondary-button" id="retryLoad" type="button">Try again</button>
       </div>
     </section>

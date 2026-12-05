@@ -2,11 +2,17 @@ const applicationForm = document.getElementById("applicationForm");
 const formErrorSummary = document.getElementById("formErrorSummary");
 const submitButton = document.getElementById("submitApplication");
 const resumeInput = document.getElementById("resume");
+const nameInput = document.getElementById("applicantName");
 const phoneInput = document.getElementById("applicantPhone");
 const emailInput = document.getElementById("applicantEmail");
+const collegeInput = document.getElementById("college");
+const graduationInput = document.getElementById("graduationDate");
 const motivationInput = document.getElementById("motivation");
+const retryLoadButton = document.getElementById("retryApplicationLoad");
 const maxResumeBytes = 5 * 1024 * 1024;
 const phonePattern = /^\+[1-9]\d{0,2}[ -]?\d{7,14}$/;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const graduationPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
 let selectedInternship = null;
 
 const errorElements = {
@@ -22,10 +28,22 @@ const errorElements = {
   confirmAccuracy: document.getElementById("confirmAccuracyError")
 };
 
-function showLoadError(message) {
+const apiFieldMap = {
+  applicant_name: "applicantName",
+  applicant_email: "applicantEmail",
+  applicant_phone: "applicantPhone",
+  current_year: "studyYear",
+  college_name: "college",
+  domain: "interestDomain",
+  expected_graduation: "graduationDate",
+  why_join: "motivation"
+};
+
+function showLoadError(message, allowRetry = false) {
   document.getElementById("applicationStatus").hidden = true;
   document.getElementById("applicationContent").hidden = true;
   document.getElementById("applicationLoadErrorMessage").textContent = message;
+  retryLoadButton.hidden = !allowRetry;
   document.getElementById("applicationLoadError").hidden = false;
 }
 
@@ -43,12 +61,18 @@ async function validateField(field) {
 
   if (field.required && !value) {
     message = field.type === "checkbox" ? "Please confirm the application instructions." : "This field is required.";
-  } else if (field === emailInput && field.validity.typeMismatch) {
+  } else if (field === nameInput && (value.length < 2 || value.length > 120)) {
+    message = "Enter a full name between 2 and 120 characters.";
+  } else if (field === emailInput && (field.validity.typeMismatch || value.length > 254 || !emailPattern.test(value))) {
     message = "Enter a valid email address, such as name@example.com.";
-  } else if (field === phoneInput && !phonePattern.test(field.value.trim())) {
+  } else if (field === phoneInput && !phonePattern.test(value)) {
     message = "Enter a phone number with country code, for example +91 9876543210.";
-  } else if (field === motivationInput && value.length < 20) {
-    message = "Please write at least 20 characters about your motivation.";
+  } else if (field === collegeInput && (value.length < 2 || value.length > 200)) {
+    message = "Enter a college or university name between 2 and 200 characters.";
+  } else if (field === graduationInput && !graduationPattern.test(value)) {
+    message = "Select a valid graduation month and year.";
+  } else if (field === motivationInput && (value.length < 20 || value.length > 2000)) {
+    message = "Please write between 20 and 2000 characters about your motivation.";
   } else if (field === resumeInput && field.files.length > 0) {
     const file = field.files[0];
     const hasPdfExtension = file.name.toLowerCase().endsWith(".pdf");
@@ -72,15 +96,25 @@ async function validateField(field) {
   return message;
 }
 
-function createReferenceId() {
-  const token = window.crypto && typeof window.crypto.randomUUID === "function"
-    ? window.crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  return `INH-${token.toUpperCase()}`;
-}
-
 function getInputValue(name) {
   return applicationForm.elements[name].value.trim();
+}
+
+function applyServerValidationErrors(details) {
+  if (!Array.isArray(details) || details.length === 0) return false;
+  let firstInvalidField = null;
+
+  details.forEach((detail) => {
+    const fieldId = apiFieldMap[detail.field];
+    const field = fieldId ? document.getElementById(fieldId) : null;
+    if (field) {
+      showFieldError(field, detail.message);
+      if (!firstInvalidField) firstInvalidField = field;
+    }
+  });
+
+  if (firstInvalidField) firstInvalidField.focus();
+  return Boolean(firstInvalidField);
 }
 
 async function submitApplication(event) {
@@ -100,7 +134,7 @@ async function submitApplication(event) {
   submitButton.disabled = true;
   submitButton.textContent = "Saving application...";
   applicationForm.setAttribute("aria-busy", "true");
-  const resume = resumeInput.files[0] || null;
+
   const application = {
     internship_id: selectedInternship.id,
     applicant_name: getInputValue("name"),
@@ -123,11 +157,15 @@ async function submitApplication(event) {
     }));
     window.location.assign(`success.html?reference=${encodeURIComponent(saved.id)}`);
   } catch (error) {
-    formErrorSummary.textContent = error.message || "The application could not be saved in this browser.";
+    const mappedFieldErrors = applyServerValidationErrors(error.details);
+    if (error.status === 409 && !/closed/i.test(error.message || "")) {
+      showFieldError(emailInput, error.message || "An application already exists for this email address.");
+    }
+    formErrorSummary.textContent = error.message || "The application could not be saved. Please try again.";
     formErrorSummary.hidden = false;
-    formErrorSummary.focus();
-    if (error.status !== 409) {
-      console.error("Could not save demo application:", error);
+    if (!mappedFieldErrors) formErrorSummary.focus();
+    if (error.status !== 409 && error.status !== 400 && error.status !== 429) {
+      console.error("Could not save application:", error);
     }
   } finally {
     submitButton.disabled = false;
@@ -137,18 +175,29 @@ async function submitApplication(event) {
 }
 
 async function loadApplicationPage() {
-  InternshipBoard.initializeNavigation();
   const internshipId = InternshipBoard.getParameter("id");
+  const statusEl = document.getElementById("applicationStatus");
+  document.getElementById("applicationLoadError").hidden = true;
+  statusEl.hidden = false;
+  retryLoadButton.disabled = true;
+
   if (!internshipId) {
-    showLoadError("Select an internship before starting an application.");
+    showLoadError("Select an internship before starting an application.", false);
+    retryLoadButton.disabled = false;
     return;
   }
 
   try {
     selectedInternship = await InternshipBoard.getInternship(internshipId);
+    if (selectedInternship.applications_open === false) {
+      showLoadError("Applications are currently closed for this internship.", false);
+      return;
+    }
 
-    document.getElementById("applicationCompanyLogo").textContent = selectedInternship.companyInitials;
-    document.getElementById("applicationCompany").textContent = selectedInternship.company;
+    const company = selectedInternship.company || "InternHub Partner";
+    const initials = selectedInternship.companyInitials || selectedInternship.title.slice(0, 2).toUpperCase();
+    document.getElementById("applicationCompanyLogo").textContent = initials;
+    document.getElementById("applicationCompany").textContent = company;
     document.getElementById("applicationRole").textContent = selectedInternship.title;
     document.getElementById("applicationMode").textContent = selectedInternship.mode;
     document.getElementById("applicationLocation").textContent = selectedInternship.location;
@@ -156,12 +205,18 @@ async function loadApplicationPage() {
     document.getElementById("detailsBreadcrumb").href = `details.html?id=${encodeURIComponent(selectedInternship.id)}`;
     document.getElementById("backToDetails").href = `details.html?id=${encodeURIComponent(selectedInternship.id)}`;
     document.getElementById("cancelApplication").href = "index.html#internships";
-    document.getElementById("applicationStatus").hidden = true;
+    statusEl.hidden = true;
     document.getElementById("applicationContent").hidden = false;
     document.title = `Apply: ${selectedInternship.title} | InternHub`;
   } catch (error) {
-    showLoadError("The internship information could not be loaded. Return to the listings and try again.");
+    const isNotFound = error.status === 404;
+    const message = isNotFound
+      ? "This internship could not be found. Return to the listings to choose another role."
+      : (error.message || "The internship information could not be loaded. Please try again.");
+    showLoadError(message, !isNotFound);
     console.error("Could not load application details:", error);
+  } finally {
+    retryLoadButton.disabled = false;
   }
 }
 
@@ -192,4 +247,6 @@ applicationForm.addEventListener("reset", () => {
   }, 0);
 });
 
+retryLoadButton.addEventListener("click", loadApplicationPage);
+InternshipBoard.initializeNavigation();
 loadApplicationPage();
