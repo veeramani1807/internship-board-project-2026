@@ -1,0 +1,28 @@
+# Dependencies and package-manager artifacts
+node_modules/
+**/node_modules/
+
+# Local environment files. Keep example templates versioned.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local SQLite databases and journals may contain applicant data.
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Generated build, test, editor, and OS files
+coverage/
+.nyc_output/
+dist/
+build/
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db

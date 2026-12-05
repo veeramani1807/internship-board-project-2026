@@ -5,20 +5,20 @@ function showSuccessError(message) {
 }
 
 function showSavedApplication(application, internship) {
-  const submittedDate = new Date(application.submittedAt);
+  const submittedDate = new Date(application.created_at);
   if (Number.isNaN(submittedDate.getTime())) {
     throw new Error("The saved application's submission date is invalid.");
   }
 
-  document.getElementById("successApplicant").textContent = application.applicantName;
+  document.getElementById("successApplicant").textContent = application.applicant_name;
   document.getElementById("successRole").textContent = internship.title;
   document.getElementById("successCompany").textContent = internship.company;
-  document.getElementById("successReference").textContent = application.referenceId;
+  document.getElementById("successReference").textContent = `INH-${application.id}`;
   document.getElementById("successDate").textContent = new Intl.DateTimeFormat("en-IN", {
     dateStyle: "long",
     timeStyle: "short"
   }).format(submittedDate);
-  document.getElementById("successDetailsLink").href = `details.html?id=${encodeURIComponent(internship.id)}`;
+  document.getElementById("successDetailsLink").href = `details.html?id=${encodeURIComponent(application.internship_id)}`;
   document.getElementById("successStatus").hidden = true;
   document.getElementById("successContent").hidden = false;
 }
@@ -32,21 +32,19 @@ async function loadSuccessPage() {
   }
 
   try {
-    const [application, internships] = await Promise.all([
-      InternshipApplicationStorage.getApplication(referenceId),
-      InternshipBoard.loadInternships()
-    ]);
+    const receiptText = sessionStorage.getItem(`internhubApplicationReceipt:${referenceId}`);
+    const application = receiptText ? JSON.parse(receiptText) : null;
 
     if (!application) {
-      showSuccessError("No saved application with this reference was found in this browser. The application was not confirmed.");
+      showSuccessError("No application confirmation is available for this reference in this browser tab.");
+      return;
+    }
+    if (String(application.id) !== String(referenceId)) {
+      showSuccessError("This application confirmation reference does not match the saved receipt.");
       return;
     }
 
-    const internship = internships.find((item) => item.id === application.internshipId);
-    if (!internship) {
-      showSuccessError("The saved application exists, but its internship details are unavailable.");
-      return;
-    }
+    const internship = await InternshipBoard.getInternship(application.internship_id);
 
     showSavedApplication(application, internship);
   } catch (error) {

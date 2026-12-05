@@ -1,38 +1,31 @@
 (() => {
-  let internshipsPromise;
+  const apiBase = window.INTERNHUB_API || "http://localhost:3000/api";
+
+  async function apiRequest(path, options = {}) {
+    const response = await fetch(`${apiBase}${path}`, {
+      ...options,
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      const error = new Error(payload.error?.message || `Request failed (${response.status})`);
+      error.status = response.status;
+      error.details = payload.error?.details || [];
+      throw error;
+    }
+    return payload.data;
+  }
 
   async function loadInternships() {
-    if (!internshipsPromise) {
-      internshipsPromise = fetch("./internships.json")
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(`Could not load internships (${response.status})`);
-          }
-          return response.json();
-        })
-        .then((data) => {
-          if (!data || !Array.isArray(data.internships)
-            || !data.internships.every((internship) => (
-              typeof internship.id === "string"
-              && typeof internship.title === "string"
-              && typeof internship.company === "string"
-              && typeof internship.description === "string"
-              && typeof internship.domain === "string"
-              && typeof internship.mode === "string"
-              && Array.isArray(internship.skills)
-            ))) {
-            throw new Error("The internship data has an invalid format");
-          }
-          return data.internships;
-        })
-        .catch((error) => {
-          internshipsPromise = null;
-          throw error;
-        });
-    }
-
-    return internshipsPromise;
+    return apiRequest("/internships?limit=100");
   }
+
+  function getInternship(id) { return apiRequest(`/internships/${encodeURIComponent(id)}`); }
+  function createApplication(application) {
+    return apiRequest("/applications", { method: "POST", body: JSON.stringify(application) });
+  }
+  function getApplication(id) { return apiRequest(`/applications/${encodeURIComponent(id)}`); }
 
   function getParameter(name) {
     return new URLSearchParams(window.location.search).get(name);
@@ -89,6 +82,10 @@
 
   window.InternshipBoard = Object.freeze({
     loadInternships,
+    getInternship,
+    apiRequest,
+    createApplication,
+    getApplication,
     getParameter,
     formatDate,
     formatMoney,

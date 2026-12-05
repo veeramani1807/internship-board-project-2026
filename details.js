@@ -81,12 +81,7 @@ async function loadDetailsPage() {
   }
 
   try {
-    const internships = await InternshipBoard.loadInternships();
-    const internship = internships.find((item) => item.id === internshipId);
-    if (!internship) {
-      showDetailsError("This internship could not be found. It may have been removed from the sample listings.");
-      return;
-    }
+    const internship = await InternshipBoard.getInternship(internshipId);
     showInternshipDetails(internship);
   } catch (error) {
     showDetailsError("Internship details could not be loaded. Please return to the listings and try again.");

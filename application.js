@@ -101,35 +101,32 @@ async function submitApplication(event) {
   submitButton.textContent = "Saving application...";
   applicationForm.setAttribute("aria-busy", "true");
   const resume = resumeInput.files[0] || null;
-  const referenceId = createReferenceId();
   const application = {
-    referenceId,
-    internshipId: selectedInternship.id,
-    applicantName: getInputValue("name"),
-    email: getInputValue("email"),
-    emailNormalized: getInputValue("email").toLowerCase(),
-    phone: getInputValue("phone"),
-    studyYear: getInputValue("studyYear"),
-    college: getInputValue("college"),
-    interestDomain: getInputValue("interestDomain"),
-    graduationDate: getInputValue("graduationDate"),
-    motivation: getInputValue("motivation"),
-    additionalSkills: getInputValue("additionalSkills"),
-    previousExperience: getInputValue("previousExperience"),
-    instructionsAccepted: document.getElementById("confirmAccuracy").checked,
-    resumeFileName: resume ? resume.name : "",
-    resumeFile: resume,
-    submittedAt: new Date().toISOString()
+    internship_id: selectedInternship.id,
+    applicant_name: getInputValue("name"),
+    applicant_email: getInputValue("email"),
+    applicant_phone: getInputValue("phone"),
+    current_year: getInputValue("studyYear"),
+    college_name: getInputValue("college"),
+    domain: getInputValue("interestDomain"),
+    expected_graduation: getInputValue("graduationDate"),
+    why_join: getInputValue("motivation")
   };
 
   try {
-    await InternshipApplicationStorage.saveApplication(application);
-    window.location.assign(`success.html?reference=${encodeURIComponent(referenceId)}`);
+    const saved = await InternshipBoard.createApplication(application);
+    sessionStorage.setItem(`internhubApplicationReceipt:${saved.id}`, JSON.stringify({
+      id: saved.id,
+      internship_id: saved.internship_id,
+      applicant_name: saved.applicant_name,
+      created_at: saved.created_at
+    }));
+    window.location.assign(`success.html?reference=${encodeURIComponent(saved.id)}`);
   } catch (error) {
     formErrorSummary.textContent = error.message || "The application could not be saved in this browser.";
     formErrorSummary.hidden = false;
     formErrorSummary.focus();
-    if (error.name !== "DuplicateApplicationError") {
+    if (error.status !== 409) {
       console.error("Could not save demo application:", error);
     }
   } finally {
@@ -148,12 +145,7 @@ async function loadApplicationPage() {
   }
 
   try {
-    const internships = await InternshipBoard.loadInternships();
-    selectedInternship = internships.find((internship) => internship.id === internshipId);
-    if (!selectedInternship) {
-      showLoadError("This internship could not be found. Return to the listings and choose another role.");
-      return;
-    }
+    selectedInternship = await InternshipBoard.getInternship(internshipId);
 
     document.getElementById("applicationCompanyLogo").textContent = selectedInternship.companyInitials;
     document.getElementById("applicationCompany").textContent = selectedInternship.company;

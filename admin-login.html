@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Admin sign in for InternHub internship management.">
+  <title>Admin Sign In | InternHub</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <script src="admin-login.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> InternHub</a>
+      <div class="nav-links"><a href="index.html#internships">Internships</a></div>
+    </nav>
+  </header>
+  <main class="page-main container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Internships</a></li><li aria-current="page">Admin sign in</li></ol></nav>
+    <section class="success-card" aria-labelledby="loginTitle">
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h1 id="loginTitle">Sign in to manage listings</h1>
+      <p>Use the administrator account configured for this local installation.</p>
+      <form id="adminLoginForm" class="application-form">
+        <p class="form-error-summary" id="loginStatus" role="status" aria-live="polite" hidden></p>
+        <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required></div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="text-link" id="togglePassword" type="button" aria-pressed="false" aria-controls="password">Show password</button>
+        </div>
+        <button class="primary-button" id="loginButton" type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+  <footer class="footer"><div class="container footer-inner"><a class="brand" href="index.html"><span class="brand-mark">I</span> InternHub</a><p>Internship management</p></div></footer>
+</body>
+</html>

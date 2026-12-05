@@ -13,15 +13,26 @@ A fictional student internship portal built with semantic HTML, CSS, and vanilla
 - Save a confirmation record only after the browser database transaction completes.
 - Responsive layouts, keyboard-friendly controls, labelled fields, breadcrumbs, and mobile navigation.
 
-## Run locally
+## Run the full stack locally
 
-From the project directory, start a static server:
+Configure administrator credentials before starting the backend. Public administrator signup is disabled. From the repository root:
 
 ```powershell
-python -m http.server 8000
+cd backend
+npm ci
+Copy-Item .env.example .env
+npm run create-password-hash
 ```
 
-Open `http://localhost:8000`. A local server is required for the internship JSON and browser storage.
+The hash generator reads the password without echoing it and prints an `ADMIN_PASSWORD_HASH=scrypt$...` line. Put that line and a chosen `ADMIN_USERNAME` in `backend/.env`. Do not put the password or hash in source files or commit `.env`. `.env.example` contains placeholders only. Then start Express:
+
+```powershell
+npm start
+```
+
+Open `http://localhost:3000`. Express serves the existing frontend and its SQLite API. Internship listings, details, and student applications use the backend database. The admin signs in at `/admin-login.html`; there is no public admin registration.
+
+Run backend checks from the repository root with `npm --prefix backend test`.
 
 ## Pages and files
 

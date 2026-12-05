@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage InternHub internship records.">
+  <title>Manage Internships | InternHub</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html"><span class="brand-mark">I</span> InternHub</a>
+      <div class="nav-links" id="navLinks"><a href="index.html#internships">Internships</a><a href="admin.html" aria-current="page">Manage listings</a><button class="secondary-button" id="adminLogout" type="button">Log out</button></div>
+    </nav>
+  </header>
+  <main class="page-main container">
+    <p class="eyebrow">ADMINISTRATION</p>
+    <h1>Manage internships</h1>
+    <p>Create, update, and remove internship records stored in SQLite.</p>
+    <p class="page-status" id="adminStatus" role="status" aria-live="polite">Loading internships…</p>
+    <section class="search-panel" aria-labelledby="internshipFormTitle">
+      <h2 id="internshipFormTitle">Add an internship</h2>
+      <form id="internshipForm">
+        <div class="field"><label for="id">ID (leave blank to generate)</label><input id="id" name="id" maxlength="80"></div>
+        <div class="field"><label for="title">Title</label><input id="title" name="title" required></div>
+        <div class="field"><label for="domain">Domain</label><input id="domain" name="domain" required></div>
+        <div class="field"><label for="mode">Mode</label><select id="mode" name="mode" required><option>Online</option><option>Offline</option><option>Hybrid</option><option>Remote</option></select></div>
+        <div class="field"><label for="location">Location</label><input id="location" name="location" required></div>
+        <div class="field"><label for="duration_weeks">Duration (weeks)</label><input id="duration_weeks" name="duration_weeks" type="number" min="1" step="1" required></div>
+        <div class="field"><label for="skills">Skills (comma separated)</label><input id="skills" name="skills"></div>
+        <div class="field"><label for="openings">Openings</label><input id="openings" name="openings" type="number" min="1" step="1" value="1" required></div>
+        <div class="field"><label for="stipend">Stipend</label><input id="stipend" name="stipend"></div>
+        <div class="field"><label for="qualification">Qualification</label><input id="qualification" name="qualification"></div>
+        <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="4"></textarea></div>
+        <label><input type="checkbox" id="applications_open" name="applications_open" checked> Applications open</label>
+        <div><button class="primary-button" type="submit" id="saveInternship">Create internship</button> <button class="secondary-button" type="reset" id="cancelEdit" hidden>Cancel edit</button></div>
+      </form>
+    </section>
+    <section aria-labelledby="listingTitle">
+      <h2 id="listingTitle">Current listings</h2>
+      <ul id="adminInternshipList" class="internship-grid"></ul>
+      <p id="adminEmpty" class="empty-state" hidden>No internship records found.</p>
+    </section>
+  </main>
+  <footer class="footer"><div class="container footer-inner"><a class="brand" href="index.html"><span class="brand-mark">I</span> InternHub</a><p>Internship management</p></div></footer>
+</body>
+</html>
